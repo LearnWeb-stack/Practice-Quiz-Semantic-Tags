@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Semantic Tags - Interactive Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #1b0370 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px; 
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            color: #1e1e20;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #48bb78, #38a169);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            background: #f8fafc;
+            border-left: 4px solid #5a67d8;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .question h3 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .scenario {
+            background: #edf2f7;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-style: italic;
+        }
+
+        .options {
+            display: grid;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .option:hover {
+            border-color: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(90, 103, 216, 0.2);
+        }
+
+        .option.correct {
+            border-color: #48bb78;
+            background: #f0fff4;
+            color: #2f855a;
+        }
+
+        .option.incorrect {
+            border-color: #f56565;
+            background: #fff5f5;
+            color: #c53030;
+        }
+
+        .option.selected {
+            border-color: #5a67d8;
+            background: #f7fafc;
+        }
+
+        .feedback {
+            margin: 1rem 0;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #f0fff4;
+            border: 1px solid #48bb78;
+            color: #2f855a;
+        }
+
+        .feedback.incorrect {
+            background: #fff5f5;
+            border: 1px solid #f56565;
+            color: #c53030;
+        }
+
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+
+        .btn {
+            background: #5a67d8;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 1rem 0.5rem 1rem 0;
+        }
+
+        .btn:hover {
+            background: #4c51bf;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #5a67d8;
+            margin: 1rem 0;
+        }
+
+        .knowledge-level {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 0.5rem;
+        }
+
+        .beginner { background: #fed7d7; color: #c53030; }
+        .intermediate { background: #feebc8; color: #dd6b20; }
+        .advanced { background: #c6f6d5; color: #2f855a; }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+        }
+
+        .hint {
+            background: #bee3f8;
+            border: 1px solid #63b3ed;
+            color: #2c5282;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .tag-highlight {
+            background: #fef5e7;
+            color: #744210;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏷️ HTML Semantic Tags Quiz</h1>
+            <p>Test your knowledge and master semantic HTML elements</p>
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            <div class="score" id="scoreDisplay">Score: 0 / 0</div>
+        </div>
+
+        <!-- Prior Knowledge Assessment -->
+        <div class="section active" id="priorKnowledge">
+            <h2>📚 Prior Knowledge Assessment</h2>
+            <p>Let's check what you already know! Answer these quick questions to personalize your learning experience.</p>
+            
+            <div class="question">
+                <h3>1. What is the main purpose of semantic HTML tags?</h3>
+                <div class="options">
+                    <div class="option" data-value="styling">To make websites look pretty with colors and fonts</div>
+                    <div class="option" data-value="meaning" data-correct="true">To give meaning and structure to web content</div>
+                    <div class="option" data-value="speed">To make websites load faster</div>
+                    <div class="option" data-value="javascript">To make JavaScript code work better</div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Excellent! Semantic HTML is all about meaning and structure, not appearance.</div>
+                    <div class="incorrect-feedback">❌ Not quite. Semantic HTML focuses on meaning and structure to help browsers, search engines, and assistive technologies understand content.</div>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>2. Which tag would be best for the main navigation menu of a website?</h3>
+                <div class="options">
+                    <div class="option" data-value="div">&lt;div&gt;</div>
+                    <div class="option" data-value="nav" data-correct="true">&lt;nav&gt;</div>
+                    <div class="option" data-value="menu">&lt;menu&gt;</div>
+                    <div class="option" data-value="header">&lt;header&gt;</div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Perfect! &lt;nav&gt; is specifically designed for navigation links.</div>
+                    <div class="incorrect-feedback">❌ While other tags might work visually, &lt;nav&gt; clearly indicates navigation to screen readers and search engines.</div>
+                </div>
+            </div>
+
+            <div class="question">
+                <h3>3. How many &lt;main&gt; elements should a webpage typically have?</h3>
+                <div class="options">
+                    <div class="option" data-value="zero">0 - it's not required</div>
+                    <div class="option" data-value="one" data-correct="true">1 - only one per page</div>
+                    <div class="option" data-value="multiple">Multiple - as many as needed</div>
+                    <div class="option" data-value="depends">It depends on the content</div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Correct! Each page should have exactly one &lt;main&gt; element containing the primary content.</div>
+                    <div class="incorrect-feedback">❌ There should be exactly one &lt;main&gt; element per page to identify the primary content area.</div>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <div></div>
+                <button class="btn" onclick="assessKnowledge()">Continue to Practice Questions →</button>
+            </div>
+        </div>
+
+        <!-- Main Practice Questions -->
+        <div class="section" id="practiceQuestions">
+            <h2>🎯 Practice Questions</h2>
+            <div id="knowledgeLevel" class="knowledge-level"></div>
+            
+            <!-- Question 1: Header -->
+            <div class="question">
+                <h3>Question 1: <span class="tag-highlight">&lt;header&gt;</span> Element</h3>
+                <div class="scenario">
+                    <strong>Scenario:</strong> You're creating a website for "Sunrise Bakery." The top of the page needs to show:
+                    <ul>
+                        <li>The bakery name "Sunrise Bakery"</li>
+                        <li>The tagline "Fresh baked goods since 1985"</li>
+                        <li>A phone number for orders: (555) BREAD-99</li>
+                    </ul>
+                </div>
+                
+                <p><strong>Which HTML structure is most appropriate?</strong></p>
+                <div class="options">
+                    <div class="option" data-value="div">
+                        <div class="code-block">&lt;div class="top"&gt;<br>
+  &lt;h1&gt;Sunrise Bakery&lt;/h1&gt;<br>
+  &lt;p&gt;Fresh baked goods since 1985&lt;/p&gt;<br>
+  &lt;a href="tel:+15558227399"&gt;(555) BREAD-99&lt;/a&gt;<br>
+&lt;/div&gt;</div>
+                    </div>
+                    <div class="option" data-value="header" data-correct="true">
+                        <div class="code-block">&lt;header&gt;<br>
+  &lt;h1&gt;Sunrise Bakery&lt;/h1&gt;<br>
+  &lt;p&gt;Fresh baked goods since 1985&lt;/p&gt;<br>
+  &lt;a href="tel:+15558227399"&gt;(555) BREAD-99&lt;/a&gt;<br>
+&lt;/header&gt;</div>
+                    </div>
+                    <div class="option" data-value="section">
+                        <div class="code-block">&lt;section&gt;<br>
+  &lt;h1&gt;Sunrise Bakery&lt;/h1&gt;<br>
+  &lt;p&gt;Fresh baked goods since 1985&lt;/p&gt;<br>
+  &lt;a href="tel:+15558227399"&gt;(555) BREAD-99&lt;/a&gt;<br>
+&lt;/section&gt;</div>
+                    </div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Perfect! &lt;header&gt; is ideal for introductory content that identifies the site or business, including the name, tagline, and primary contact method.</div>
+                    <div class="incorrect-feedback">❌ While this might look right, &lt;header&gt; provides semantic meaning that tells browsers and screen readers this is introductory/identifying content.</div>
+                </div>
+                <div class="hint">💡 <strong>Hint:</strong> Think about what content introduces or identifies your website to visitors.</div>
+            </div>
+
+            <!-- Question 2: Main -->
+            <div class="question">
+                <h3>Question 2: <span class="tag-highlight">&lt;main&gt;</span> Element</h3>
+                <div class="scenario">
+                    <strong>Scenario:</strong> A gym website has these content areas:
+                    <ul>
+                        <li>Site header with logo and navigation</li>
+                        <li>Class schedules and membership prices</li>
+                        <li>Trainer profiles</li>
+                        <li>Sidebar with quick links and testimonials</li>
+                        <li>Footer with contact info and hours</li>
+                    </ul>
+                </div>
+                
+                <p><strong>What should go inside the &lt;main&gt; tag?</strong></p>
+                <div class="options">
+                    <div class="option" data-value="all">All content including header, sidebar, and footer</div>
+                    <div class="option" data-value="primary" data-correct="true">Class schedules, membership prices, and trainer profiles only</div>
+                    <div class="option" data-value="header">Just the header and navigation</div>
+                    <div class="option" data-value="center">Only the content in the center column</div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Exactly right! &lt;main&gt; contains the primary content users came to see, excluding navigation, sidebars, and site-wide elements.</div>
+                    <div class="incorrect-feedback">❌ &lt;main&gt; should only contain the primary content that's unique to this page, not site-wide elements like headers, navigation, or footers.</div>
+                </div>
+                <div class="hint">💡 <strong>Hint:</strong> If you removed all the "wrapper" elements, what content would be the main reason someone visited this page?</div>
+            </div>
+
+            <!-- Question 3: Address -->
+            <div class="question">
+                <h3>Question 3: <span class="tag-highlight">&lt;address&gt;</span> Element</h3>
+                <div class="scenario">
+                    <strong>Scenario:</strong> A dental office website has two pieces of information:
+                    <br><br>
+                    <strong>Text A:</strong> "Dr. Smith graduated from Harvard Dental School and practiced in Boston for 10 years before opening his clinic at 456 Oak Street."
+                    <br><br>
+                    <strong>Text B:</strong> "Contact us: Phone (555) 123-TOOTH, Email: smile@drsmith.com, Office: 789 Dental Drive, Happy City"
+                </div>
+                
+                <p><strong>Which text should use the &lt;address&gt; tag?</strong></p>
+                <div class="options">
+                    <div class="option" data-value="textA">Text A - because it mentions an address (456 Oak Street)</div>
+                    <div class="option" data-value="textB" data-correct="true">Text B - because it's actual contact information</div>
+                    <div class="option" data-value="both">Both texts should use &lt;address&gt;</div>
+                    <div class="option" data-value="neither">Neither should use &lt;address&gt;</div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Correct! &lt;address&gt; is only for contact information, not addresses mentioned in content or stories.</div>
+                    <div class="incorrect-feedback">❌ Common mistake! &lt;address&gt; is specifically for contact information to reach someone, not addresses mentioned in content.</div>
+                </div>
+                <div class="hint">💡 <strong>Hint:</strong> &lt;address&gt; is about HOW to contact someone, not WHERE something happened in a story.</div>
+            </div>
+
+            <!-- Question 4: Article vs Section -->
+            <div class="question">
+                <h3>Question 4: <span class="tag-highlight">&lt;article&gt;</span> vs <span class="tag-highlight">&lt;section&gt;</span></h3>
+                <div class="scenario">
+                    <strong>Scenario:</strong> A school newspaper website needs to display:
+                    <ul>
+                        <li>A news story: "Drama Club Wins State Championship"</li>
+                        <li>Today's lunch menu</li>
+                        <li>A student essay: "Why Recycling Matters in Our School"</li>
+                        <li>The sports section containing multiple game reports</li>
+                    </ul>
+                </div>
+                
+                <p><strong>Which items should be &lt;article&gt; elements?</strong></p>
+                <div class="options">
+                    <div class="option" data-value="all">All of them</div>
+                    <div class="option" data-value="news-essay" data-correct="true">The news story and student essay only</div>
+                    <div class="option" data-value="news-only">Only the news story</div>
+                    <div class="option" data-value="sports">Only the sports section</div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Perfect! Articles are complete, standalone content that could be shared independently. The sports section would use &lt;section&gt; to group related articles.</div>
+                    <div class="incorrect-feedback">❌ Think about what could stand alone and be shared or syndicated. Menus and sections are groupings, not standalone articles.</div>
+                </div>
+                <div class="hint">💡 <strong>Hint:</strong> Could this content make sense if someone shared just this piece on social media?</div>
+            </div>
+
+            <!-- Question 5: Details/Summary -->
+            <div class="question">
+                <h3>Question 5: <span class="tag-highlight">&lt;details&gt;</span> and <span class="tag-highlight">&lt;summary&gt;</span></h3>
+                <div class="scenario">
+                    <strong>Scenario:</strong> A pizza delivery website's FAQ section needs:
+                    <ul>
+                        <li>"What are your delivery hours?" → "We deliver 11 AM to 11 PM daily"</li>
+                        <li>"Do you offer gluten-free options?" → "Yes! We have gluten-free crusts..."</li>
+                        <li>"How much is delivery?" → "$2.99 for orders under $20..."</li>
+                    </ul>
+                </div>
+                
+                <p><strong>Choose the best HTML structure:</strong></p>
+                <div class="options">
+                    <div class="option" data-value="headings">
+                        <div class="code-block">&lt;h3&gt;What are your delivery hours?&lt;/h3&gt;<br>
+&lt;p&gt;We deliver 11 AM to 11 PM daily&lt;/p&gt;</div>
+                    </div>
+                    <div class="option" data-value="details" data-correct="true">
+                        <div class="code-block">&lt;details&gt;<br>
+  &lt;summary&gt;What are your delivery hours?&lt;/summary&gt;<br>
+  &lt;p&gt;We deliver 11 AM to 11 PM daily&lt;/p&gt;<br>
+&lt;/details&gt;</div>
+                    </div>
+                    <div class="option" data-value="divs">
+                        <div class="code-block">&lt;div class="question"&gt;What are your delivery hours?&lt;/div&gt;<br>
+&lt;div class="answer"&gt;We deliver 11 AM to 11 PM daily&lt;/div&gt;</div>
+                    </div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Excellent! &lt;details&gt;/&lt;summary&gt; is perfect for FAQs - it provides built-in show/hide functionality and clear semantic relationship between question and answer.</div>
+                    <div class="incorrect-feedback">❌ While other approaches work, &lt;details&gt;/&lt;summary&gt; provides built-in interactivity and accessibility for FAQ-style content.</div>
+                </div>
+                <div class="hint">💡 <strong>Hint:</strong> Think about user experience - do people want to see all answers at once, or just the ones they're interested in?</div>
+            </div>
+
+            <!-- Question 6: Figure/Figcaption -->
+            <div class="question">
+                <h3>Question 6: <span class="tag-highlight">&lt;figure&gt;</span> and <span class="tag-highlight">&lt;figcaption&gt;</span></h3>
+                <div class="scenario">
+                    <strong>Scenario:</strong> A science project webpage about volcanoes includes:
+                    <ul>
+                        <li>A photo of Mount Vesuvius for decoration</li>
+                        <li>A diagram showing volcano parts that the text refers to as "Figure 1"</li>
+                        <li>The school logo image</li>
+                    </ul>
+                </div>
+                
+                <p><strong>Which image should use &lt;figure&gt; and &lt;figcaption&gt;?</strong></p>
+                <div class="options">
+                    <div class="option" data-value="photo">The Mount Vesuvius photo</div>
+                    <div class="option" data-value="diagram" data-correct="true">The volcano parts diagram</div>
+                    <div class="option" data-value="logo">The school logo</div>
+                    <div class="option" data-value="all">All three images</div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Right! &lt;figure&gt; is for content that's referenced in the text and needs a caption for understanding, like "See Figure 1".</div>
+                    <div class="incorrect-feedback">❌ &lt;figure&gt; is specifically for content that's referenced from the main text and needs a caption to be understood properly.</div>
+                </div>
+                <div class="hint">💡 <strong>Hint:</strong> Which image does the text specifically mention or reference? Which needs a caption to understand its purpose?</div>
+            </div>
+
+            <!-- Question 7: Mark -->
+            <div class="question">
+                <h3>Question 7: <span class="tag-highlight">&lt;mark&gt;</span> Element</h3>
+                <div class="scenario">
+                    <strong>Scenario:</strong> A restaurant review says: 
+                    <em>"The pasta was incredible, the service was outstanding, but the dessert was just okay. The atmosphere was perfect for a romantic dinner. I would definitely recommend the lobster ravioli - it was the highlight of the meal."</em>
+                    <br><br>
+                    You want to highlight key positive points for customers quickly scanning reviews.
+                </div>
+                
+                <p><strong>What should you highlight with &lt;mark&gt;?</strong></p>
+                <div class="options">
+                    <div class="option" data-value="important">The most important words like "incredible" and "outstanding"</div>
+                    <div class="option" data-value="positive" data-correct="true">Positive phrases relevant to potential customers scanning for good points</div>
+                    <div class="option" data-value="food">Only food-related terms like "pasta" and "lobster ravioli"</div>
+                    <div class="option" data-value="all">All descriptive words to make the review more readable</div>
+                </div>
+                <div class="feedback">
+                    <div class="correct-feedback">✅ Perfect! &lt;mark&gt; highlights content relevant to the current user's context - in this case, positive points that help customers make decisions.</div>
+                    <div class="incorrect-feedback">❌ &lt;mark&gt; is for highlighting content relevant to the current context or user's search, not just important words in general.</div>
+                </div>
+                <div class="hint">💡 <strong>Hint:</strong> &lt;mark&gt; is like highlighting with a marker for a specific purpose - what would help someone scanning for positive reviews?</div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn" onclick="showResults()">Show My Results</button>
+                <button class="btn" onclick="resetQuiz()">Start Over</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="section" id="results">
+            <h2>🎉 Quiz Results</h2>
+            <div id="finalScore" class="score"></div>
+            <div id="performance"></div>
+            <div id="recommendations"></div>
+            
+            <div class="navigation">
+                <button class="btn" onclick="resetQuiz()">Take Quiz Again</button>
+                <button class="btn" onclick="showPracticeQuestions()">More Practice</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentScore = 0;
+        let totalQuestions = 0;
+        let priorKnowledgeScore = 0;
+        let userLevel = 'beginner';
+        let answeredQuestions = new Set();
+
+        // Prior Knowledge Assessment
+        function assessKnowledge() {
+            const priorQuestions = document.querySelectorAll('#priorKnowledge .question');
+            let correct = 0;
+            
+            priorQuestions.forEach((question, index) => {
+                const selected = question.querySelector('.option.selected');
+                if (selected && selected.dataset.correct) {
+                    correct++;
+                }
+            });
+            
+            priorKnowledgeScore = correct;
+            
+            // Determine user level
+            if (correct === 3) {
+                userLevel = 'advanced';
+            } else if (correct === 2) {
+                userLevel = 'intermediate';
+            } else {
+                userLevel = 'beginner';
+            }
+            
+            // Show appropriate level indicator
+            const levelDisplay = document.getElementById('knowledgeLevel');
+            levelDisplay.className = `knowledge-level ${userLevel}`;
+            levelDisplay.textContent = `Your Level: ${userLevel.charAt(0).toUpperCase() + userLevel.slice(1)}`;
+            
+            // Show practice questions
+            document.getElementById('priorKnowledge').classList.remove('active');
+            document.getElementById('practiceQuestions').classList.add('active');
+            
+            // Update total questions for main practice
+            totalQuestions = document.querySelectorAll('#practiceQuestions .question').length;
+            updateScore();
+        }
+
+        // Handle option clicks
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('option')) {
+                const question = e.target.closest('.question');
+                const questionIndex = Array.from(question.parentNode.children).indexOf(question);
+                
+                // Remove previous selections
+                question.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected', 'correct', 'incorrect');
+                });
+                
+                // Mark as selected
+                e.target.classList.add('selected');
+                
+                // Check if correct and show feedback
+                const feedback = question.querySelector('.feedback');
+                const hint = question.querySelector('.hint');
+                
+                if (e.target.dataset.correct) {
+                    e.target.classList.add('correct');
+                    feedback.className = 'feedback correct';
+                    feedback.style.display = 'block';
+                    feedback.innerHTML = feedback.querySelector('.correct-feedback').innerHTML;
+                    
+                    // Update score if not already answered
+                    if (!answeredQuestions.has(questionIndex)) {
+                        currentScore++;
+                        answeredQuestions.add(questionIndex);
+                    }
+                } else {
+                    e.target.classList.add('incorrect');
+                    feedback.className = 'feedback incorrect';
+                    feedback.style.display = 'block';
+                    feedback.innerHTML = feedback.querySelector('.incorrect-feedback').innerHTML;
+                    
+                    // Show hint for incorrect answers
+                    if (hint) {
+                        hint.style.display = 'block';
+                    }
+                    
+                    // Mark as answered even if incorrect
+                    if (!answeredQuestions.has(questionIndex)) {
+                        answeredQuestions.add(questionIndex);
+                    }
+                }
+                
+                updateScore();
+            }
+        });
+
+        function updateScore() {
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            scoreDisplay.textContent = `Score: ${currentScore} / ${totalQuestions}`;
+            
+            // Update progress bar
+            const progress = (currentScore / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        function showResults() {
+            const percentage = (currentScore / totalQuestions) * 100;
+            const finalScoreDiv = document.getElementById('finalScore');
+            const performanceDiv = document.getElementById('performance');
+            const recommendationsDiv = document.getElementById('recommendations');
+            
+            finalScoreDiv.innerHTML = `Final Score: ${currentScore} / ${totalQuestions} (${percentage.toFixed(1)}%)`;
+            
+            // Performance feedback
+            let performanceLevel = '';
+            let performanceColor = '';
+            if (percentage >= 90) {
+                performanceLevel = 'Excellent! 🌟';
+                performanceColor = '#2f855a';
+            } else if (percentage >= 70) {
+                performanceLevel = 'Good Job! 👍';
+                performanceColor = '#dd6b20';
+            } else if (percentage >= 50) {
+                performanceLevel = 'Keep Practicing! 📚';
+                performanceColor = '#d69e2e';
+            } else {
+                performanceLevel = 'More Study Needed 💪';
+                performanceColor = '#c53030';
+            }
+            
+            performanceDiv.innerHTML = `
+                <div style="color: ${performanceColor}; font-size: 1.3rem; font-weight: bold; margin: 1rem 0;">
+                    ${performanceLevel}
+                </div>
+            `;
+            
+            // Personalized recommendations
+            let recommendations = '';
+            if (userLevel === 'beginner') {
+                if (percentage >= 70) {
+                    recommendations = `
+                        <h3>🎯 Great progress for a beginner!</h3>
+                        <ul>
+                            <li>✅ You're mastering the basics of semantic HTML</li>
+                            <li>📖 Try building a simple webpage using these tags</li>
+                            <li>🔍 Focus on understanding the "why" behind each tag</li>
+                            <li>💡 Next: Learn about accessibility benefits of semantic tags</li>
+                        </ul>
+                    `;
+                } else {
+                    recommendations = `
+                        <h3>📚 Building Your Foundation</h3>
+                        <ul>
+                            <li>🏗️ Review the house analogy for semantic structure</li>
+                            <li>📝 Practice identifying content types (contact info, articles, etc.)</li>
+                            <li>🎯 Focus on &lt;header&gt;, &lt;main&gt;, &lt;section&gt;, and &lt;article&gt; first</li>
+                            <li>💻 Try the MDN HTML tutorials for more practice</li>
+                        </ul>
+                    `;
+                }
+            } else if (userLevel === 'intermediate') {
+                if (percentage >= 80) {
+                    recommendations = `
+                        <h3>🚀 You're advancing well!</h3>
+                        <ul>
+                            <li>✅ Strong understanding of semantic principles</li>
+                            <li>🎨 Practice combining semantic HTML with CSS layouts</li>
+                            <li>♿ Learn about ARIA attributes for enhanced accessibility</li>
+                            <li>🔧 Try building complex layouts with proper semantic structure</li>
+                        </ul>
+                    `;
+                } else {
+                    recommendations = `
+                        <h3>🎯 Fine-tuning Your Skills</h3>
+                        <ul>
+                            <li>🔍 Review the difference between &lt;article&gt; and &lt;section&gt;</li>
+                            <li>📞 Practice proper use of &lt;address&gt; vs content addresses</li>
+                            <li>🎨 Focus on when to use &lt;figure&gt; vs decorative images</li>
+                            <li>📱 Consider mobile-first semantic structures</li>
+                        </ul>
+                    `;
+                }
+            } else { // advanced
+                if (percentage >= 85) {
+                    recommendations = `
+                        <h3>🏆 Semantic HTML Master!</h3>
+                        <ul>
+                            <li>🌟 Excellent grasp of semantic principles</li>
+                            <li>🏗️ Ready for complex web architecture projects</li>
+                            <li>🎓 Consider mentoring others or creating tutorials</li>
+                            <li>🚀 Explore advanced topics like microdata and schema.org</li>
+                        </ul>
+                    `;
+                } else {
+                    recommendations = `
+                        <h3>🔧 Perfecting the Details</h3>
+                        <ul>
+                            <li>🎯 Review edge cases and subtle semantic distinctions</li>
+                            <li>♿ Deepen accessibility knowledge with screen reader testing</li>
+                            <li>🔍 Study real-world examples of semantic HTML in production</li>
+                            <li>📊 Learn about structured data and SEO implications</li>
+                        </ul>
+                    `;
+                }
+            }
+            
+            recommendationsDiv.innerHTML = recommendations;
+            
+            // Show results section
+            document.getElementById('practiceQuestions').classList.remove('active');
+            document.getElementById('results').classList.add('active');
+        }
+
+        function showPracticeQuestions() {
+            // Additional practice questions for continued learning
+            alert('🚀 Coming Soon: More practice questions will be available in the next version!');
+        }
+
+        function resetQuiz() {
+            currentScore = 0;
+            totalQuestions = 0;
+            priorKnowledgeScore = 0;
+            userLevel = 'beginner';
+            answeredQuestions.clear();
+            
+            // Reset all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('priorKnowledge').classList.add('active');
+            
+            // Reset all options and feedback
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            document.querySelectorAll('.feedback').forEach(feedback => {
+                feedback.style.display = 'none';
+            });
+            
+            document.querySelectorAll('.hint').forEach(hint => {
+                hint.style.display = 'none';
+            });
+            
+            // Reset score display
+            document.getElementById('scoreDisplay').textContent = 'Score: 0 / 0';
+            document.getElementById('progressBar').style.width = '0%';
+        }
+
+        // Initialize quiz
+        updateScore();
+    </script>
+</body>
+</html>
